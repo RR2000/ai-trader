@@ -1,8 +1,8 @@
 name: CI
 
-# PR e main: test (inferenza contro Keras, osservazione contro ta/scikit-learn, strategie, contabilita', configurazione,
-# persistenza e migrazione su un PostgreSQL vero) e build dell'immagine. Solo su main l'immagine va su GitHub Container Registry:
-# ghcr.io/rr2000/ai-trader, :sha-<commit> e :main.
+# PR and main: tests (inference against Keras, observation against ta/scikit-learn, strategies, accounting, configuration,
+# persistence and migration on a real PostgreSQL) and the image build. Only on main does the image go to GitHub Container Registry:
+# ghcr.io/rr2000/ai-trader, :sha-<commit> and :main.
 on:
   push:
     branches: [main]
@@ -70,11 +70,11 @@ jobs:
             org.opencontainers.image.description=Paper-trading simulations (a 2023 deep Q-network and classic strategies) on live Binance prices
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Prova dell'immagine (PR)
+      - name: Image smoke test (PR)
         if: github.event_name != 'push'
         run: |
-          docker image ls ghcr.io/rr2000/ai-trader:main --format 'dimensione: {{.Size}}'
+          docker image ls ghcr.io/rr2000/ai-trader:main --format 'size: {{.Size}}'
           docker run --rm --memory 192m ghcr.io/rr2000/ai-trader:main python -c \
             "from trader.model import QNetwork; import numpy as np; n = QNetwork('/app/model/trading_model_episode_30.h5'); print('q', n.q_values(np.full((30, 7), .5)))"
           docker run --rm --memory 192m ghcr.io/rr2000/ai-trader:main python -c \
-            "from trader.service import load_simulations; print('simulazioni', [s.id for s in load_simulations()])"
+            "from trader.service import load_simulations; print('simulations', [s.id for s in load_simulations()])"
